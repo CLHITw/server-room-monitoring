@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+
+# secrets and local config
+.env
+zones.json
+
+# model weights, videos, datasets
+*.pt
+*.pth
+*.weights
+*.onnx
+*.mp4
+*.avi
+*.csv
+recordings/
+snapshots/
+runs/
+datasets/
+
+# documents and archives (thesis files are kept outside the code repository)
+*.doc
+*.docx
+*.pdf
+*.ppt
+*.pptx
+*.zip
+*.rar
+*.exe
