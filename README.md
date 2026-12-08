@@ -5,8 +5,8 @@
 Small server rooms (a few racks in a university lab or an office) usually have no
 building-management system. Overheating, a failed fan or a broken air conditioner goes
 unnoticed until hardware fails. This project is a low-cost monitoring system for such
-rooms. Bluetooth thermometers are placed at known hot spots, a cloud camera watches the
-room, and an ML layer turns the raw signals into early warnings.
+rooms. Bluetooth thermometers are placed at known hot spots, a cloud camera's video is
+analysed for staff activity, and an ML layer turns the raw signals into early warnings.
 
 This is my B.Eng. thesis project at Harbin Institute of Technology (2024), *"Micro Data
 Center Environment Monitoring and Automatic Warning System"*. I designed and built it
@@ -32,7 +32,9 @@ raises an alarm about 7 minutes after the fan stops.*
 - **Vision-based activity logging.** YOLOv8 detection + ByteTrack tracking + geometric
   rules detect three events: *person enters*, *operating a rack* and *sitting at the
   console*. The system saves a snapshot and an alarm record only when an event happens,
-  so it does not have to store hours of video.
+  so it does not have to store hours of video. The pipeline was evaluated offline on
+  pre-recorded videos; it accepts a live stream URL as input, but continuous live
+  monitoring was not deployed (see [Limitations](#limitations-and-next-steps)).
 - **ML anomaly detection.** An unsupervised per-sensor Isolation Forest runs on time-window
   features (rates of change, rolling variability, deviation from the reference sensor,
   frozen-value detection). On the simulated benchmark it reaches F1 0.66, compared with
@@ -62,7 +64,7 @@ flowchart LR
     WEB["Web dashboard<br/>Vue + ThinkJS"]
 
     S1 -- BLE GATT --> COL --> DB
-    C1 -- HLS stream --> CAM --> VIS -- events + snapshots --> DB
+    C1 -- HLS stream --> CAM -. recorded clips .-> VIS -- events + snapshots --> DB
     DB --> ML -- warnings --> DB
     DB --> WEB
 ```
@@ -109,8 +111,9 @@ indicator expose incidents long before any absolute limit is reached.
 
 ### Computer vision (thesis evaluation)
 
-The thesis evaluated the system on 5 videos of different staff activity, over 20
-evaluation rounds.
+The thesis evaluated the detector offline on 5 pre-recorded videos of staged staff
+activity in the server room, over 20 evaluation rounds. These are offline results on a
+small test set, not measurements from continuous live operation.
 
 | Event | Accuracy |
 |---|---|
@@ -203,3 +206,7 @@ the thesis are not part of this repository.
   would catch it in 30 min.
 - The flame detector is a colour heuristic and does not replace a smoke detector.
 - Activity rules depend on fixed rack zones, so a moved camera needs new zones.
+- Video analysis ran on uploaded recordings, not on the live camera feed. The camera
+  module retrieves the live EZVIZ stream and records clips, and `activity_monitor`
+  accepts a stream URL, but this end-to-end path was not run continuously. Next steps:
+  run it on the live stream and measure latency and false alarms over several days.
